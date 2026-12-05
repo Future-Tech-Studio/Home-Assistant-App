@@ -48,6 +48,8 @@ const SIZES = [
     });
     await page.goto('http://fht.test/tablet');
     await page.waitForSelector('.dash [data-card="schedule"]');
+    await page.waitForFunction(() => document.querySelectorAll('#roomList button').length || document.getElementById('roomName').textContent);
+    assert.equal(await page.textContent('#roomName'), 'Kitchen', 'a new tablet starts on Kitchen');
     await page.waitForFunction(() => document.getElementById('outsideTemp').textContent.includes('72'));
     assert.equal(await page.evaluate(() => document.getElementById('hostActions').hidden), true, 'no Exit button outside Home Assistant');
 
@@ -113,17 +115,18 @@ const SIZES = [
 
     // Room picker remembers the choice; rotating keeps page and room.
     await page.click('#roomButton');
-    await page.click('#roomList [data-room="Kitchen"]');
-    assert.equal(await page.textContent('#roomName'), 'Kitchen');
+    await page.click('#roomList [data-room="Dining Room"]');
+    assert.equal(await page.textContent('#roomName'), 'Dining Room');
     await page.setViewportSize({ width: 1180, height: 820 });
     await page.waitForTimeout(150);
     assert.equal(await page.evaluate(() => document.documentElement.dataset.layout), 'expanded');
     assert.equal(await page.evaluate(() => document.querySelector('#nav .nav-link.active').dataset.page), 'schedules');
-    assert.equal(await page.textContent('#roomName'), 'Kitchen');
+    assert.equal(await page.textContent('#roomName'), 'Dining Room');
     await page.reload();
     await page.waitForSelector('#nav .nav-link.active');
     assert.equal(await page.evaluate(() => document.querySelector('#nav .nav-link.active').dataset.page), 'schedules');
-    assert.equal(await page.textContent('#roomName'), 'Kitchen');
+    await page.waitForTimeout(200);
+    assert.equal(await page.textContent('#roomName'), 'Dining Room', 'the picked room survives a reload');
 
     // Escape closes the room list and hands focus back to its button.
     await page.click('#nav [data-page="dashboard"]');
@@ -145,7 +148,7 @@ const SIZES = [
     let box = await popupBox();
     assert.equal(box.open, true);
     assert.equal(box.id, 'control:lights');
-    assert.match(box.title, /^Lights · Kitchen/);
+    assert.match(box.title, /^Lights · Dining Room/);
     assert.ok(box.left > 0 && box.top > 0 && box.right < box.width && box.bottom < box.height, 'landscape pop-up floats inside the screen');
     if (shots) await page.screenshot({ path: `${shots}/tablet-1180x820-popup.png` });
     await page.setViewportSize({ width: 820, height: 1180 });

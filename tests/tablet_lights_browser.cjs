@@ -59,6 +59,9 @@ const groups = () => [
     await page.goto('http://fht.test/tablet#/dashboard');
     await page.waitForFunction(() => document.querySelector('[data-stat="lights"]')?.textContent === '6');
 
+    assert.equal(await page.textContent('#roomName'), 'Kitchen', 'a new tablet starts on Kitchen');
+    await page.click('#roomButton');
+    await page.click('#roomList [data-room="Great Room"]');
     // Room Controls → Lights for the Great Room.
     await page.click('[data-control="lights"]');
     assert.equal(await page.textContent('#popupTitle'), 'Lights · Great Room (4)');
