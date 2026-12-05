@@ -75,6 +75,9 @@ _voice_spec.loader.exec_module(VOICE)
 _ha_client_spec = importlib.util.spec_from_file_location("fht_ha_client", Path(__file__).with_name("fht_ha_client.py"))
 HA_CLIENT = importlib.util.module_from_spec(_ha_client_spec)
 _ha_client_spec.loader.exec_module(HA_CLIENT)
+_tablet_spec = importlib.util.spec_from_file_location("fht_tablet", Path(__file__).with_name("fht_tablet.py"))
+TABLET = importlib.util.module_from_spec(_tablet_spec)
+_tablet_spec.loader.exec_module(TABLET)
 # The Home Assistant WebSocket client lives in fht_ha_client.py; these names
 # keep working for the code and tests that still use them from here.
 HomeAssistantAPIError = HA_CLIENT.HomeAssistantAPIError
@@ -14566,6 +14569,9 @@ class FutureHomesTechRequestHandler(BaseHTTPRequestHandler):
         if path == "/api/beta/status":
             self._send_json(HTTPStatus.OK, {"ok": True, **self.beta_channel.status(force=beta_force)})
             return
+        if path == "/api/tablet-dashboard":
+            self._send_json(HTTPStatus.OK, {"ok": True, **self.tablet_dashboard.status()})
+            return
         if path == "/api/app-info":
             try:
                 app_info = self.app_info.fetch()
@@ -14943,6 +14949,21 @@ class FutureHomesTechRequestHandler(BaseHTTPRequestHandler):
                 "ok": True, "version": version, "restarting": True,
                 "entity_id": getattr(self.app_info, "update_entity", ""),
             })
+            return
+        if path == "/api/tablet-dashboard":
+            action = str(self._read_json_object().get("action") or "add")
+            try:
+                if action == "remove":
+                    result = self.tablet_dashboard.remove()
+                elif action == "add":
+                    result = self.tablet_dashboard.ensure(requested=True)
+                else:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Unknown tablet dashboard action."})
+                    return
+            except (HomeAssistantAPIError, RuntimeError, OSError) as err:
+                self._send_json(HTTPStatus.BAD_GATEWAY, {"ok": False, "error": str(err)})
+                return
+            self._send_json(HTTPStatus.OK, {"ok": True, **result})
             return
         if path == "/api/voice/command":
             self._voice_command()
@@ -16853,6 +16874,16 @@ def create_server(
             DEFAULT_SUPERVISOR_APP_INFO_URL,
         ),
     )
+    FutureHomesTechRequestHandler.tablet_dashboard = TABLET.TabletDashboard(
+        config_directory=FutureHomesTechRequestHandler.inventory._config_directory,
+        state_path=Path(os.environ.get("FHT_DATA_DIR", "/data")) / "tablet_dashboard.json",
+        websocket=lambda commands: execute_websocket_commands(
+            os.environ.get("SUPERVISOR_TOKEN", ""),
+            os.environ.get("HOME_ASSISTANT_WEBSOCKET_URL", DEFAULT_HOME_ASSISTANT_WEBSOCKET_URL),
+            commands,
+        ),
+        app_slug=lambda: str(FutureHomesTechRequestHandler.app_info.fetch().get("slug") or ""),
+    )
     FutureHomesTechRequestHandler.cleanup_log = AutomaticCleanupLog(
         Path(os.environ.get("FHT_DATA_DIR", "/data"))
     )
@@ -17329,6 +17360,12 @@ def main() -> int:
     threading.Thread(
         target=FutureHomesTechRequestHandler.future_tech_portal.watch_restart_needed_forever,
         name="portal-restart-needed",
+        daemon=True,
+    ).start()
+    # Lists the tablet dashboard in Home Assistant's sidebar.
+    threading.Thread(
+        target=FutureHomesTechRequestHandler.tablet_dashboard.run_forever,
+        name="tablet-dashboard",
         daemon=True,
     ).start()
     threading.Thread(

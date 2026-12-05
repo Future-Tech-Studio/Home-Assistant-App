@@ -1,23 +1,23 @@
 {
   "files": {
     "CHANGELOG.md": {
-      "sha256": "6ce4527acb3155917873c18e917737df0e5b2649c49ec032252fb66b22ab71e0",
-      "size": 184165
+      "sha256": "35671f41e901a2e0776168409df910d79832a9cef18b0cdb4b227412c6c4d11e",
+      "size": 184596
     },
     "DOCS.md": {
       "sha256": "8db52ab266baeb4916a79992bcf423f2ecb13cdd3778336843765fbc7721a542",
       "size": 12806
     },
     "Dockerfile": {
-      "sha256": "56ffb577df5214e487c465a68ae82bc23658a5bfca4320c012f6ed64b2f3d4ed",
-      "size": 1867
+      "sha256": "7f17546c1739e4d038e187d8fb5d6bd1a6ae435f17057aba87c7ac5f2c5f3e2d",
+      "size": 1915
     },
     "README.md": {
       "sha256": "ad5836607f9161472edf7b424e84f5db93c3f1fa0b186da4ac92c26124c99eb6",
       "size": 3328
     },
     "config.yaml": {
-      "sha256": "fabea34857ea139ca61d82812da54a00555100a5ddeca9a2919936e7b4418266",
+      "sha256": "8d8db3a0680836584ed575d55956164b6dd2da6427dc644d5a56038372ee8ea7",
       "size": 1465
     },
     "configure.py": {
@@ -60,6 +60,10 @@
       "sha256": "d0e460345bf7a54b684d7486f6e6997e858eed1bfd196a7b8e5b0b5ffde5f1d9",
       "size": 13347
     },
+    "fht_tablet.py": {
+      "sha256": "0facf81511ee50196ab411e8103deeee753b536701de542f12c3dd1fd6fe76cf",
+      "size": 12937
+    },
     "fht_transfer.py": {
       "sha256": "011f7832f96c47042ed852131a84b610c158bc9a38b8794fa148a473f02c7989",
       "size": 6986
@@ -89,8 +93,8 @@
       "size": 7458
     },
     "server.py": {
-      "sha256": "334a10a4d4d7d65804061fde128e77dfd79712a15dd7e1845d407c9c1aafe115",
-      "size": 770399
+      "sha256": "f987d406d2e84ba550fc84d00b137c2533c0fe761b141194c806fbd21b7681b9",
+      "size": 772375
     },
     "site_profile.json": {
       "sha256": "9799c0078471183f11450182ccf57f363d24ca489eb9788d2dec1719928fac37",
@@ -125,7 +129,7 @@
       "size": 23415
     },
     "web/index.html": {
-      "sha256": "1378267608a271d2f6632c0052bde3e88c252ea760c69968af4e5f71a30a03e2",
+      "sha256": "d3a915cc21bcf5fbbd0dadb03b2c1f473f242a176458361e158b2ac5f5381d17",
       "size": 683186
     },
     "web/tablet-blueprint.svg": {
@@ -175,5 +179,5 @@
       "protect_verify_ssl"
     ]
   },
-  "version": "0.8.84"
+  "version": "0.8.85"
 }
