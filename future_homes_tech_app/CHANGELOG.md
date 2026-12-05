@@ -3013,3 +3013,7 @@ Homeowner-approved Stable release bringing together Beta 0.6.7–0.6.32:
 
 - Fix: on the Tablet dashboard in Home Assistant, the "Opening Future Homes Tech…" layer stayed over the page after it loaded, so nothing could be tapped. It now goes away once the page loads.
 - Tablet dashboard: **Lights** works. The Room Controls Lights tile opens the selected room's lights, each with an on/off switch and a brightness slider (lights that can't dim just switch), plus **All On** or **All Off** for the room. Home Overview now shows how many lights are on. Tapping it lists the rooms with lights on, how many and how bright, with **Off** for each room, **All Off** for the house, and a tap on a room to open its lights. It uses the same light groups and actions as the App's Lighting page, and updates live when lights change anywhere.
+
+## 0.8.89 (Beta)
+
+- Tablet dashboard: a tablet now starts on **Kitchen**. Once someone picks another room on that tablet, it stays on the room it was last on, also after a reload or restart.

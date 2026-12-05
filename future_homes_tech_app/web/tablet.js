@@ -6,7 +6,8 @@
 import { connectHost } from "./tablet-host.js";
 
 const STORAGE = { page: "fht.tablet.page", room: "fht.tablet.room" };
-const DEFAULT_ROOM = "Great Room";
+// The room a tablet starts on until someone picks another; then it keeps that one.
+const DEFAULT_ROOM = "Kitchen";
 
 const ICONS = {
   home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/>',

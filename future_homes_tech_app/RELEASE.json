@@ -1,8 +1,8 @@
 {
   "files": {
     "CHANGELOG.md": {
-      "sha256": "8b28046974e13188170fa8a872956b4fa08228a152b933cdd2775ced1bf4fad4",
-      "size": 186233
+      "sha256": "f72348f6be1b1e6ad9bd397f7bfdb8a3f7675a58b1972108d3aa887a10e46de6",
+      "size": 186425
     },
     "DOCS.md": {
       "sha256": "8db52ab266baeb4916a79992bcf423f2ecb13cdd3778336843765fbc7721a542",
@@ -17,7 +17,7 @@
       "size": 3328
     },
     "config.yaml": {
-      "sha256": "fa8630f055d7ff7d7eeb18df70af0caf7a155602dd0df1e3eb63026d27220c81",
+      "sha256": "e6cbdd7d357c325ce2524805a7d32bd8ba9c806d6a6ba8d43c12cfd9d9789bee",
       "size": 1465
     },
     "configure.py": {
@@ -129,7 +129,7 @@
       "size": 23415
     },
     "web/index.html": {
-      "sha256": "1766348cd9846b429c1c9a0394c21a87cab610c0576fae3167f1d7977a862021",
+      "sha256": "6852db68aae32ef78c75af07c59eb102c5ee7be06656d7017500c8e46779cad0",
       "size": 683186
     },
     "web/tablet-blueprint.svg": {
@@ -149,8 +149,8 @@
       "size": 4227
     },
     "web/tablet.js": {
-      "sha256": "cd4bac064f91963b7037d7d067ac3786e16cb13e5b99b3a0ac3c2eb36ad198e2",
-      "size": 45159
+      "sha256": "843258dbe8bd51d21d88b09dffb5e9302387bffaa832a05b1f0d0eeee542318a",
+      "size": 45240
     },
     "web/users-access.css": {
       "sha256": "70c124e12671cd694636ed099a8aac25fbe618fe8575e037840d62b9448c1153",
@@ -183,5 +183,5 @@
       "protect_verify_ssl"
     ]
   },
-  "version": "0.8.88"
+  "version": "0.8.89"
 }
