@@ -131,6 +131,39 @@ const SIZES = [
     assert.equal(await page.evaluate(() => document.getElementById('roomList').hidden), true);
     assert.equal(await page.evaluate(() => document.activeElement.id), 'roomButton');
 
+    // Pop-ups: a floating glass overlay in landscape, a bottom sheet in
+    // portrait, kept open through rotation, closed by Escape and by Back.
+    const popupBox = () => page.evaluate(() => {
+      const dialog = document.querySelector('dialog.popup');
+      const box = dialog.getBoundingClientRect();
+      return { open: dialog.open, id: dialog.dataset.popup, title: document.getElementById('popupTitle').textContent, left: box.left, top: box.top, right: box.right, bottom: box.bottom, width: innerWidth, height: innerHeight, focus: document.activeElement.className };
+    });
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await page.waitForTimeout(200);
+    await page.click('[data-control="lights"]');
+    let box = await popupBox();
+    assert.equal(box.open, true);
+    assert.equal(box.id, 'control:lights');
+    assert.equal(box.title, 'Lights · Kitchen');
+    assert.ok(box.left > 0 && box.top > 0 && box.right < box.width && box.bottom < box.height, 'landscape pop-up floats inside the screen');
+    if (shots) await page.screenshot({ path: `${shots}/tablet-1180x820-popup.png` });
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.waitForTimeout(350);
+    box = await popupBox();
+    assert.equal(box.open, true, 'rotation keeps the pop-up open');
+    assert.ok(Math.abs(box.bottom - box.height) < 1 && box.left === 0 && box.top > 0, 'portrait pop-up is a bottom sheet inside the screen');
+    if (shots) await page.screenshot({ path: `${shots}/tablet-820x1180-popup.png` });
+    await page.keyboard.press('Escape');
+    box = await popupBox();
+    assert.equal(box.open, false);
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.control), 'lights', 'focus returns to the tile');
+    await page.click('[data-overview="lights"]');
+    assert.equal((await popupBox()).title, 'Lights On');
+    await page.goBack();
+    await page.waitForTimeout(150);
+    assert.equal((await popupBox()).open, false, 'Back closes the pop-up');
+    assert.equal(await page.evaluate(() => location.hash), '#/dashboard', 'Back does not leave the page');
+
     assert.deepEqual(errors, []);
     console.log('Tablet shell browser checks passed.');
   } finally {

@@ -358,6 +358,39 @@ html[data-layout="compact"] .nav-link { font-size: 1rem; gap: 0.6rem; padding: 0
 /* Touch: keep every control at least 44 CSS px. */
 html[data-pointer="touch"] .nav-link, html[data-pointer="touch"] .sub .nav-link { min-height: 44px; }
 
+/* --------------------------------------------------------------- pop-ups */
+.popup {
+  position: fixed; margin: auto; padding: 0; color: var(--text);
+  width: min(46rem, calc(100vw - 4rem)); max-width: none;
+  max-height: min(42rem, calc(var(--vh, 100vh) - 4rem));
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: calc(var(--radius) * 1.2);
+}
+.popup:not([open]) { display: none; }
+.popup[open] { animation: popup-in 0.2s var(--ease); }
+@keyframes popup-in { from { opacity: 0; transform: scale(0.96); } }
+.popup::backdrop { background: rgba(1, 4, 12, 0.5); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+html[data-glass="blur"] .popup { -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); }
+.popup { background: linear-gradient(180deg, rgba(18, 46, 104, 0.86), rgba(4, 12, 32, 0.94)); }
+.popup-head { display: flex; align-items: center; gap: 0.7rem; padding: 0.9rem 0.9rem 0.7rem 1.2rem; border-bottom: 1px solid var(--edge-soft); }
+.popup-head h2 { font-size: 1.3rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.popup-icon, .popup-icon .ico-svg { display: inline-flex; width: 1.6rem; height: 1.6rem; color: #eaf2ff; }
+.popup-actions { display: flex; gap: 0.5rem; }
+.popup-close { display: inline-flex; align-items: center; justify-content: center; width: 2.9rem; height: 2.9rem; border-radius: 50%; border: 1px solid var(--edge-soft); background: rgba(20, 50, 110, 0.4); cursor: pointer; }
+.popup-close .ico-svg { width: 1.3rem; height: 1.3rem; }
+.popup-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.2rem 1.2rem; outline: none; }
+.popup-note { margin: 0.5rem 0; }
+html[data-layout="compact"] .popup { width: min(44rem, calc(100vw - 2rem)); max-height: calc(var(--vh, 100vh) - 2rem); }
+/* Portrait: a sheet rising from the bottom edge, clear of the home bar. */
+html[data-layout="portrait"] .popup {
+  margin: auto 0 0; width: 100vw; max-height: calc(var(--vh, 100vh) - 3rem - var(--safe-t));
+  border-radius: calc(var(--radius) * 1.3) calc(var(--radius) * 1.3) 0 0; border-bottom: 0;
+  padding-bottom: var(--safe-b);
+}
+html[data-layout="portrait"] .popup[open] { animation-name: sheet-in; }
+@keyframes sheet-in { from { transform: translateY(12%); opacity: 0.4; } }
+html[data-popup="open"] body { overflow: hidden; }
+
 .display-panel { position: fixed; z-index: 90; right: 0.8rem; bottom: 0.8rem; margin: 0; padding: 0.7rem 0.9rem; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: #dce8ff; pointer-events: none; }
 
 /* Reduced motion: no shimmer, no slide, no scale. */

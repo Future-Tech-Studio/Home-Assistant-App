@@ -1,8 +1,8 @@
 {
   "files": {
     "CHANGELOG.md": {
-      "sha256": "35671f41e901a2e0776168409df910d79832a9cef18b0cdb4b227412c6c4d11e",
-      "size": 184596
+      "sha256": "aab54498c9ca9599e347e356aafd8b2dcf6f29a25d4606b7eb2a340d11f90f19",
+      "size": 185029
     },
     "DOCS.md": {
       "sha256": "8db52ab266baeb4916a79992bcf423f2ecb13cdd3778336843765fbc7721a542",
@@ -17,7 +17,7 @@
       "size": 3328
     },
     "config.yaml": {
-      "sha256": "8d8db3a0680836584ed575d55956164b6dd2da6427dc644d5a56038372ee8ea7",
+      "sha256": "05570ea6200d8639081fca06d892060411e8c9782b970a907e5b79ecbc3b648e",
       "size": 1465
     },
     "configure.py": {
@@ -129,7 +129,7 @@
       "size": 23415
     },
     "web/index.html": {
-      "sha256": "d3a915cc21bcf5fbbd0dadb03b2c1f473f242a176458361e158b2ac5f5381d17",
+      "sha256": "39b3f2c179d0e5467a787337699d159e1d873deb0f190e904400797e872cff40",
       "size": 683186
     },
     "web/tablet-blueprint.svg": {
@@ -137,16 +137,16 @@
       "size": 2425
     },
     "web/tablet.css": {
-      "sha256": "270964c9ea5177ab67fecc3583140de505850be24ec8a7e77ff8139da4e4ab97",
-      "size": 20355
+      "sha256": "386409996191a25c4ad5907faac59e255c70d0c7de4d3c18a3d692e2ffcc589b",
+      "size": 22759
     },
     "web/tablet.html": {
       "sha256": "5ce450a16701620071d9f799416c1582d04e12be7a1613ef2b204ae765787e7e",
       "size": 4069
     },
     "web/tablet.js": {
-      "sha256": "c22f56754e65655f3a206bb57a82695419e28e32d4bc01367afac044447d04d9",
-      "size": 24194
+      "sha256": "c61f92c9b3dfef1ffc95080f5ba00cd859c39bc87d1332b1f442cdeeaf5d9cde",
+      "size": 28827
     },
     "web/users-access.css": {
       "sha256": "70c124e12671cd694636ed099a8aac25fbe618fe8575e037840d62b9448c1153",
@@ -179,5 +179,5 @@
       "protect_verify_ssl"
     ]
   },
-  "version": "0.8.85"
+  "version": "0.8.86"
 }
