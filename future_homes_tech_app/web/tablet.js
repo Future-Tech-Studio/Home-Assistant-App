@@ -3,6 +3,8 @@
 // detection, the layout engine, navigation, the room picker and the header.
 // Each dashboard card is filled in by later updates using the App's own API.
 
+import { connectHost } from "./tablet-host.js";
+
 const STORAGE = { page: "fht.tablet.page", room: "fht.tablet.room" };
 const DEFAULT_ROOM = "Great Room";
 
@@ -33,6 +35,9 @@ const ICONS = {
   thermo: '<path d="M14 14.6V5a2 2 0 0 0-4 0v9.6a4 4 0 1 0 4 0Z"/><path d="M12 9v7.5"/>',
   expand: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   play: '<path d="M8 5.5v13l10.5-6.5Z"/>',
+  exit: '<path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/>',
+  menuOpen: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
 };
 
 const NAV = [
@@ -524,6 +529,44 @@ for (const [id, label, iconName] of [["temperature", "Temperature", "thermo"], [
   registerPopup(`overview:${id}`, { ...pendingPopup(label, iconName), title: label });
 }
 
+// ---------------------------------------------------------------------------
+// Full screen in Home Assistant, and the way back out of it.
+// ---------------------------------------------------------------------------
+let host = null;
+registerPopup("exit", {
+  title: "Leave full screen",
+  icon: "exit",
+  render: () => `<div class="exit-options">
+    <button type="button" class="exit-option glass-btn" data-exit="menu" autofocus>${icon("menuOpen")}<span><strong>Home Assistant menu</strong><small>Show Home Assistant's sidebar and stay on this dashboard</small></span></button>
+    <button type="button" class="exit-option glass-btn" data-exit="settings">${icon("settings")}<span><strong>Home Assistant Settings</strong><small>Open Settings in Home Assistant</small></span></button>
+  </div>`,
+  mount: (dialog) => dialog.querySelector(".exit-options").addEventListener("click", (event) => {
+    const choice = event.target.closest("[data-exit]")?.dataset.exit;
+    if (!choice) return;
+    closePopup();
+    if (choice === "menu") host.showMenu();
+    else host.navigate("/config/dashboard");
+  }),
+});
+function renderHostButton(current = host) {
+  if (current) host = current;
+  const button = $("hostButton");
+  $("hostActions").hidden = !host.embedded;
+  if (!host.embedded) return;
+  const full = host.fullScreen;
+  button.innerHTML = `${icon(full ? "exit" : "expand")}<span>${full ? "Exit" : "Full Screen"}</span>`;
+  button.setAttribute("aria-label", full ? "Leave full screen" : "Show the dashboard full screen");
+}
+function bindHost() {
+  host = connectHost((api) => renderHostButton(api));
+  renderHostButton();
+  $("hostButton").addEventListener("click", () => {
+    setDrawer(false);
+    if (host.fullScreen) openPopup("exit");
+    else host.enter();
+  });
+}
+
 function bindMain() {
   $("main").addEventListener("click", (event) => {
     const goto = event.target.closest("[data-goto]");
@@ -556,6 +599,7 @@ function start() {
   bindRoomPicker();
   bindMain();
   bindPopups();
+  bindHost();
   renderRoomButton();
   setPage(state.page);
   tickClock();

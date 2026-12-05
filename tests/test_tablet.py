@@ -43,16 +43,17 @@ class TabletDashboardTests(unittest.TestCase):
         self.assertNotIn(" style=", document)
 
     def test_tablet_assets_are_approved_and_present(self):
-        for path in ("/tablet.js", "/tablet.css", "/tablet-blueprint.svg"):
+        for path in ("/tablet.js", "/tablet-host.js", "/tablet.css", "/tablet-blueprint.svg"):
             filename, _content_type = SERVER.INTERFACE_ASSETS[path]
             self.assertTrue((WEB / filename).is_file(), filename)
             handler = self.handler(path)
             handler.do_GET()
             handler.send_response.assert_called_with(SERVER.HTTPStatus.OK)
             self.assertEqual(handler.wfile.getvalue(), Path(WEB, filename).read_bytes())
+            handler.send_header.assert_any_call("Cache-Control", "no-cache")
 
     def test_tablet_layout_never_reads_the_user_agent(self):
-        script = (WEB / "tablet.js").read_text(encoding="utf-8")
+        script = "".join((WEB / name).read_text(encoding="utf-8") for name in ("tablet.js", "tablet-host.js"))
         self.assertNotIn("userAgent", script)
         self.assertNotIn("navigator.platform", script)
 

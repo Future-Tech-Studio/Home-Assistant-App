@@ -49,6 +49,7 @@ const SIZES = [
     await page.goto('http://fht.test/tablet');
     await page.waitForSelector('.dash [data-card="schedule"]');
     await page.waitForFunction(() => document.getElementById('outsideTemp').textContent.includes('72'));
+    assert.equal(await page.evaluate(() => document.getElementById('hostActions').hidden), true, 'no Exit button outside Home Assistant');
 
     for (const [width, height, layout, flow, columns] of SIZES) {
       await page.setViewportSize({ width, height });
