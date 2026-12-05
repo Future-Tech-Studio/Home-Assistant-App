@@ -63,6 +63,8 @@ PY
 "${NODE_BIN}" --check "${MODULE_DIR}/bootstrap.js"
 cp future_homes_tech_app/web/users-access.js "${MODULE_DIR}/users-access.mjs"
 "${NODE_BIN}" --check "${MODULE_DIR}/users-access.mjs"
+cp future_homes_tech_app/web/tablet.js "${MODULE_DIR}/tablet.mjs"
+"${NODE_BIN}" --check "${MODULE_DIR}/tablet.mjs"
 
 echo "[3/6] Starting the server the way the add-on does (create_server)"
 "${PYTHON_BIN}" - <<'PY'
@@ -114,6 +116,7 @@ else
     "${NODE_BIN}" tests/update_other_devices_return_browser.cjs
     "${NODE_BIN}" tests/page_loading_browser.cjs
     "${NODE_BIN}" tests/voice_command_browser.cjs
+    "${NODE_BIN}" tests/tablet_shell_browser.cjs
 fi
 
 echo "[6/6] Verifying release metadata and runtime assets"

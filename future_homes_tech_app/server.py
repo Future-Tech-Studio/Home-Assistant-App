@@ -144,6 +144,9 @@ INTERFACE_ASSETS = {
     "/app-logo-green.png": ("app-logo-green.png", "image/png"),
     "/users-access.js": ("users-access.js", "text/javascript; charset=utf-8"),
     "/users-access.css": ("users-access.css", "text/css; charset=utf-8"),
+    "/tablet.js": ("tablet.js", "text/javascript; charset=utf-8"),
+    "/tablet.css": ("tablet.css", "text/css; charset=utf-8"),
+    "/tablet-blueprint.svg": ("tablet-blueprint.svg", "image/svg+xml"),
     "/future-homes-tech-logo.png": (
         "future-homes-tech-logo.png",
         "image/png",
@@ -14886,6 +14889,9 @@ class FutureHomesTechRequestHandler(BaseHTTPRequestHandler):
         if interface_asset:
             self._serve_asset(*interface_asset)
             return
+        if path == "/tablet":
+            self._serve_tablet()
+            return
         if path.startswith("/api/"):
             self._send_json(
                 HTTPStatus.NOT_FOUND,
@@ -16644,6 +16650,30 @@ class FutureHomesTechRequestHandler(BaseHTTPRequestHandler):
         )
         self.end_headers()
         self.wfile.write(response_content)
+
+    def _serve_tablet(self) -> None:
+        """Serve the tablet and wall display dashboard."""
+        try:
+            content = (self.web_root / "tablet.html").read_bytes()
+        except OSError:
+            self._send_json(
+                HTTPStatus.INTERNAL_SERVER_ERROR,
+                {"ok": False, "error": "Tablet dashboard is unavailable."},
+            )
+            return
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(content)))
+        self.send_header("Cache-Control", "no-cache, must-revalidate")
+        self._send_security_headers()
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; style-src 'self'; script-src 'self'; "
+            "connect-src 'self'; img-src 'self' data:; "
+            "object-src 'none'; base-uri 'none'; frame-ancestors 'self'",
+        )
+        self.end_headers()
+        self.wfile.write(content)
 
     def _serve_asset(
         self,

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <pattern id="fine" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" fill="none" stroke="#2a64b8" stroke-width="0.5" opacity="0.18"/>
+    </pattern>
+    <pattern id="major" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="url(#fine)"/>
+      <path d="M100 0H0V100" fill="none" stroke="#2f74d6" stroke-width="0.8" opacity="0.22"/>
+    </pattern>
+    <radialGradient id="fade" cx="50%" cy="40%" r="70%">
+      <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.25"/>
+    </radialGradient>
+    <mask id="vignette"><rect width="1600" height="1000" fill="url(#fade)"/></mask>
+  </defs>
+  <g mask="url(#vignette)">
+    <rect width="1600" height="1000" fill="url(#major)"/>
+    <g fill="none" stroke="#4f9cff" stroke-linecap="round" stroke-linejoin="round" opacity="0.26">
+      <!-- architectural elevation, upper right -->
+      <path d="M880 330 L1080 190 L1280 330 L1280 520 L880 520 Z" stroke-width="1.4"/>
+      <path d="M1080 190 L1260 110 L1460 250 L1280 330" stroke-width="1.1"/>
+      <path d="M1460 250 L1460 440 L1280 520" stroke-width="1.1"/>
+      <path d="M940 520 V400 H1020 V520 M1120 380 H1220 V460 H1120 Z M1320 330 L1400 296 V376 L1320 410 Z" stroke-width="0.9"/>
+      <path d="M840 540 H1500 M860 548 V532 M1480 548 V532" stroke-width="0.7"/>
+      <path d="M1300 92 L1500 230 M1240 92 L1060 175" stroke-width="0.6" stroke-dasharray="6 6"/>
+      <!-- plan view, lower left -->
+      <path d="M120 640 H520 V900 H120 Z M120 760 H300 V900 M300 640 V720 M380 760 H520 M380 760 V900" stroke-width="1.1"/>
+      <path d="M300 720 A40 40 0 0 1 340 760" stroke-width="0.8"/>
+      <path d="M520 830 A50 50 0 0 0 470 880" stroke-width="0.8"/>
+      <path d="M100 620 H540 M100 612 V628 M540 612 V628" stroke-width="0.6"/>
+      <!-- construction circles -->
+      <circle cx="1180" cy="760" r="140" stroke-width="0.7" stroke-dasharray="3 7"/>
+      <circle cx="1180" cy="760" r="80" stroke-width="0.6"/>
+      <path d="M1020 760 H1340 M1180 600 V920" stroke-width="0.5"/>
+      <circle cx="260" cy="200" r="110" stroke-width="0.6" stroke-dasharray="2 8"/>
+      <path d="M120 200 H400 M260 60 V340 M180 120 L340 280" stroke-width="0.5"/>
+    </g>
+  </g>
+</svg>
