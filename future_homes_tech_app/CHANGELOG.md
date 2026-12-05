@@ -3004,3 +3004,7 @@ Homeowner-approved Stable release bringing together Beta 0.6.7–0.6.32:
 ## 0.8.86 (Beta)
 
 - Tablet dashboard: tapping a Room Controls tile (Lights, Shades, Climate, TV, Music) or a Home Overview number now opens its glass pop-up. In landscape it floats over the dimmed dashboard. In portrait it rises from the bottom as a sheet. It stays open when the tablet rotates, and the close button, Escape, tapping outside it or the Back button close it. The controls inside each pop-up come in the next updates.
+
+## 0.8.87 (Beta)
+
+- Tablet dashboard: it now opens full screen inside Home Assistant, like the main App, covering Home Assistant's sidebar and header. An **Exit** button at the bottom of its menu offers **Home Assistant menu** (shows Home Assistant's sidebar again and stays on the dashboard, with a **Full Screen** button to go back) or **Home Assistant Settings**. Coming back to the Tablet dashboard goes full screen again.

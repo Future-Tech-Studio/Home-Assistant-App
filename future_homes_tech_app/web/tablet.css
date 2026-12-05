@@ -200,6 +200,16 @@ html[data-flow="scroll"] .shell { height: auto; min-height: 100dvh; padding-bott
 .sub .nav-link { min-height: 2.4rem; font-size: 0.92rem; padding: 0.3rem 0.7rem; }
 .sub .nav-link .ico-svg { width: 1.15rem; height: 1.15rem; }
 
+.sidebar { display: flex; flex-direction: column; }
+.host-actions { margin-top: auto; padding-top: 0.6rem; border-top: 1px solid var(--edge-soft); }
+.host-btn { width: 100%; background: none; cursor: pointer; text-align: left; color: var(--muted); }
+.host-btn .ico-svg { color: var(--muted); }
+.exit-options { display: grid; gap: 0.7rem; }
+.exit-option { width: 100%; justify-content: flex-start; gap: 0.9rem; padding: 0.8rem 1rem; text-align: left; }
+.exit-option .ico-svg { width: 1.6rem; height: 1.6rem; flex: none; color: var(--blue-hi); }
+.exit-option span { display: grid; gap: 0.15rem; }
+.exit-option strong { font-size: 1.05rem; }
+.exit-option small { color: var(--muted); font-size: 0.85rem; }
 .scrim { position: fixed; inset: 0; z-index: 40; background: rgba(2, 6, 16, 0.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 
 .main { grid-area: main; min-width: 0; min-height: 0; outline: none; }

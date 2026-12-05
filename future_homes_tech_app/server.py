@@ -148,6 +148,7 @@ INTERFACE_ASSETS = {
     "/users-access.js": ("users-access.js", "text/javascript; charset=utf-8"),
     "/users-access.css": ("users-access.css", "text/css; charset=utf-8"),
     "/tablet.js": ("tablet.js", "text/javascript; charset=utf-8"),
+    "/tablet-host.js": ("tablet-host.js", "text/javascript; charset=utf-8"),
     "/tablet.css": ("tablet.css", "text/css; charset=utf-8"),
     "/tablet-blueprint.svg": ("tablet-blueprint.svg", "image/svg+xml"),
     "/future-homes-tech-logo.png": (
@@ -16718,6 +16719,10 @@ class FutureHomesTechRequestHandler(BaseHTTPRequestHandler):
         cache_control = (
             "public, max-age=31536000, immutable"
             if immutable
+            # Tablet modules import each other: always revalidate (cheap 304s)
+            # so an App update never pairs a new module with an old one.
+            else "no-cache"
+            if filename.startswith("tablet")
             else "public, max-age=3600, must-revalidate"
         )
         if headers.get("If-None-Match") == etag:
