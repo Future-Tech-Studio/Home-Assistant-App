@@ -1,8 +1,8 @@
 {
   "files": {
     "CHANGELOG.md": {
-      "sha256": "e2c7f89080c77aac2a41757605f4731d5593d7dfba5a40b0ebe6c0cc15dca4aa",
-      "size": 185457
+      "sha256": "8b28046974e13188170fa8a872956b4fa08228a152b933cdd2775ced1bf4fad4",
+      "size": 186233
     },
     "DOCS.md": {
       "sha256": "8db52ab266baeb4916a79992bcf423f2ecb13cdd3778336843765fbc7721a542",
@@ -17,7 +17,7 @@
       "size": 3328
     },
     "config.yaml": {
-      "sha256": "078df498880c1782adcc2448fe081a102cdacf29be87922fcc0b314a288c7058",
+      "sha256": "fa8630f055d7ff7d7eeb18df70af0caf7a155602dd0df1e3eb63026d27220c81",
       "size": 1465
     },
     "configure.py": {
@@ -61,8 +61,8 @@
       "size": 13347
     },
     "fht_tablet.py": {
-      "sha256": "0facf81511ee50196ab411e8103deeee753b536701de542f12c3dd1fd6fe76cf",
-      "size": 12937
+      "sha256": "45e021e4f32130013d5606e6708d6419bdebda37e173024660ba9768aef7ee4d",
+      "size": 12987
     },
     "fht_transfer.py": {
       "sha256": "011f7832f96c47042ed852131a84b610c158bc9a38b8794fa148a473f02c7989",
@@ -129,7 +129,7 @@
       "size": 23415
     },
     "web/index.html": {
-      "sha256": "b7cf9048892a3845616210b4da020bf64b7806500c4987834d57164508f75c45",
+      "sha256": "1766348cd9846b429c1c9a0394c21a87cab610c0576fae3167f1d7977a862021",
       "size": 683186
     },
     "web/tablet-blueprint.svg": {
@@ -141,16 +141,16 @@
       "size": 5129
     },
     "web/tablet.css": {
-      "sha256": "80caaa83678c41124886437bf3a958720c776cb38f6bbc4dde7a4cba53dcdebc",
-      "size": 23462
+      "sha256": "d4c0d65699a58c7e53b80420a6e41d528bea1bf878660d5e3b1089ef4fbe8322",
+      "size": 28105
     },
     "web/tablet.html": {
       "sha256": "7627fc73375747c7d47eca9cc285a46ca8fcba1dba833c376ee4c0a69ef12d58",
       "size": 4227
     },
     "web/tablet.js": {
-      "sha256": "dcf62618e256b6a6ebc305fcf67b72aec41c3b18d11a0f854faf6e2540a8b7cc",
-      "size": 31479
+      "sha256": "cd4bac064f91963b7037d7d067ac3786e16cb13e5b99b3a0ac3c2eb36ad198e2",
+      "size": 45159
     },
     "web/users-access.css": {
       "sha256": "70c124e12671cd694636ed099a8aac25fbe618fe8575e037840d62b9448c1153",
@@ -183,5 +183,5 @@
       "protect_verify_ssl"
     ]
   },
-  "version": "0.8.87"
+  "version": "0.8.88"
 }

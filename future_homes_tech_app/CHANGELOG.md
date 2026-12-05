@@ -3008,3 +3008,8 @@ Homeowner-approved Stable release bringing together Beta 0.6.7–0.6.32:
 ## 0.8.87 (Beta)
 
 - Tablet dashboard: it now opens full screen inside Home Assistant, like the main App, covering Home Assistant's sidebar and header. An **Exit** button at the bottom of its menu offers **Home Assistant menu** (shows Home Assistant's sidebar again and stays on the dashboard, with a **Full Screen** button to go back) or **Home Assistant Settings**. Coming back to the Tablet dashboard goes full screen again.
+
+## 0.8.88 (Beta)
+
+- Fix: on the Tablet dashboard in Home Assistant, the "Opening Future Homes Tech…" layer stayed over the page after it loaded, so nothing could be tapped. It now goes away once the page loads.
+- Tablet dashboard: **Lights** works. The Room Controls Lights tile opens the selected room's lights, each with an on/off switch and a brightness slider (lights that can't dim just switch), plus **All On** or **All Off** for the room. Home Overview now shows how many lights are on. Tapping it lists the rooms with lights on, how many and how bright, with **Off** for each room, **All Off** for the house, and a tap on a room to open its lights. It uses the same light groups and actions as the App's Lighting page, and updates live when lights change anywhere.

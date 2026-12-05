@@ -38,6 +38,14 @@ sys.stdout.write(m.PANEL_SCRIPT)`]).toString();
     await page.waitForFunction(() => document.querySelector('fht-tablet-panel').shadowRoot.querySelector('iframe'));
     const frame = await page.evaluate(() => document.querySelector('fht-tablet-panel').shadowRoot.querySelector('iframe').getAttribute('src'));
     assert.equal(frame, '/api/hassio_ingress/TOKEN/tablet');
+    // Once the page loads nothing may sit over it, or taps never reach it.
+    await page.waitForFunction(() => !document.querySelector('fht-tablet-panel').shadowRoot.querySelector('.note'));
+    assert.equal(await page.evaluate(() => {
+      const card = document.querySelector('fht-tablet-panel');
+      card.style.display = 'block';
+      const box = card.getBoundingClientRect();
+      return card.shadowRoot.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.tagName;
+    }), 'IFRAME');
     const cookies = await page.context().cookies('http://ha.test/api/hassio_ingress/TOKEN/');
     assert.equal(cookies.find((cookie) => cookie.name === 'ingress_session')?.value, 'S1');
     assert.deepEqual(await page.evaluate(() => window.calls.map((call) => call.endpoint)), ['/addons/abc_future_homes_tech_app/info', '/ingress/session']);
