@@ -270,7 +270,7 @@ function bindNavigation() {
     if (id && id !== state.page) setPage(id);
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
+    if (event.key !== "Escape" || popup.dialog?.open) return;
     if (!$("roomList").hidden) closeRoomList(true);
     else setDrawer(false);
   });
@@ -436,10 +436,102 @@ function renderPage() {
   document.title = `${entry.label} · Future Homes Tech`;
 }
 
+// ---------------------------------------------------------------------------
+// Pop-ups. One glass dialog for every control. Its size follows the layout:
+// a floating overlay in landscape, a sheet from the bottom in portrait. It is
+// a native modal <dialog>, so focus stays inside, Escape closes it, and it
+// survives rotation untouched (nothing re-renders it), keeping unsaved input.
+// The browser or Android back button closes it too.
+// ---------------------------------------------------------------------------
+const popups = new Map();
+export function registerPopup(id, definition) { popups.set(id, definition); }
+
+const popup = { dialog: null, returnFocus: null, historyEntry: false, onClose: null };
+
+function popupDialog() {
+  if (popup.dialog) return popup.dialog;
+  const dialog = document.createElement("dialog");
+  dialog.className = "popup glass";
+  dialog.setAttribute("aria-labelledby", "popupTitle");
+  dialog.innerHTML = `<header class="popup-head"><span class="popup-icon"></span><h2 id="popupTitle"></h2><span class="popup-actions"></span>
+    <button type="button" class="popup-close" aria-label="Close">${icon("close")}</button></header>
+    <div class="popup-body" tabindex="-1"></div>`;
+  dialog.querySelector(".popup-close").addEventListener("click", () => closePopup());
+  dialog.addEventListener("cancel", (event) => { event.preventDefault(); closePopup(); });
+  // Tapping the dimmed area outside the glass closes it.
+  dialog.addEventListener("click", (event) => { if (event.target === dialog) closePopup(); });
+  document.body.append(dialog);
+  popup.dialog = dialog;
+  return dialog;
+}
+
+export function openPopup(id, context = {}) {
+  const definition = popups.get(id) || { title: context.title || "", icon: context.icon || "sliders", render: () => "" };
+  const dialog = popupDialog();
+  if (dialog.open) closePopup({ fromHistory: false, keepHistory: true });
+  popup.returnFocus = document.activeElement;
+  dialog.dataset.popup = id;
+  dialog.querySelector(".popup-icon").innerHTML = icon(definition.icon);
+  dialog.querySelector("#popupTitle").textContent = typeof definition.title === "function" ? definition.title(context) : definition.title;
+  dialog.querySelector(".popup-actions").innerHTML = definition.actions ? definition.actions(context) : "";
+  const body = dialog.querySelector(".popup-body");
+  body.innerHTML = definition.render(context);
+  popup.onClose = definition.onClose || null;
+  dialog.showModal();
+  document.documentElement.dataset.popup = "open";
+  definition.mount?.(dialog, context);
+  (body.querySelector("[autofocus]") || dialog.querySelector(".popup-close")).focus({ preventScroll: true });
+  if (!popup.historyEntry) {
+    history.pushState({ fhtPopup: id }, "", location.href);
+    popup.historyEntry = true;
+  }
+  return dialog;
+}
+
+export function closePopup({ fromHistory = false, keepHistory = false } = {}) {
+  const dialog = popup.dialog;
+  if (!dialog?.open) return;
+  popup.onClose?.(dialog);
+  popup.onClose = null;
+  dialog.close();
+  delete document.documentElement.dataset.popup;
+  if (popup.historyEntry && !fromHistory && !keepHistory) {
+    popup.historyEntry = false;
+    history.back();
+  } else if (fromHistory) {
+    popup.historyEntry = false;
+  }
+  if (!keepHistory) {
+    popup.returnFocus?.focus?.({ preventScroll: true });
+    popup.returnFocus = null;
+  }
+}
+
+function bindPopups() {
+  window.addEventListener("popstate", () => {
+    if (popup.dialog?.open) closePopup({ fromHistory: true });
+  });
+}
+
+// Until each control's own pop-up arrives, it opens with a short note.
+const pendingPopup = (label, iconName) => ({
+  title: (context) => `${label}${context.room ? ` · ${context.room}` : ""}`,
+  icon: iconName,
+  render: () => `<p class="muted popup-note">${escapeHtml(label)} controls arrive in a later update of the tablet dashboard.</p>`,
+});
+for (const item of ROOM_CONTROLS) registerPopup(`control:${item.id}`, pendingPopup(item.label, item.icon));
+for (const [id, label, iconName] of [["temperature", "Temperature", "thermo"], ["lights", "Lights On", "bulb"], ["shades", "Shades Open", "shades"], ["media", "Media Active", "tv"], ["security", "Security & Locks", "lock"]]) {
+  registerPopup(`overview:${id}`, { ...pendingPopup(label, iconName), title: label });
+}
+
 function bindMain() {
   $("main").addEventListener("click", (event) => {
     const goto = event.target.closest("[data-goto]");
-    if (goto) setPage(goto.dataset.goto, { focus: true });
+    if (goto) { setPage(goto.dataset.goto, { focus: true }); return; }
+    const control = event.target.closest("[data-control]");
+    if (control) { openPopup(`control:${control.dataset.control}`, { room: state.room }); return; }
+    const overview = event.target.closest("[data-overview]");
+    if (overview) openPopup(`overview:${overview.dataset.overview}`, { room: state.room });
   });
 }
 
@@ -463,6 +555,7 @@ function start() {
   bindNavigation();
   bindRoomPicker();
   bindMain();
+  bindPopups();
   renderRoomButton();
   setPage(state.page);
   tickClock();

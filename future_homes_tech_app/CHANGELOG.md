@@ -3000,3 +3000,7 @@ Homeowner-approved Stable release bringing together Beta 0.6.7–0.6.32:
 ## 0.8.85 (Beta)
 
 - New: **Tablet** is now in Home Assistant's sidebar. It opens the Future Homes Tech tablet dashboard full size, so an iPad, an Android tablet or a Shelly wall display can use it as its dashboard (in the Home Assistant app, set it as the default dashboard on that device). The App adds it when it starts. If you change it in Home Assistant, the App leaves your changes alone. If you delete it, it stays deleted.
+
+## 0.8.86 (Beta)
+
+- Tablet dashboard: tapping a Room Controls tile (Lights, Shades, Climate, TV, Music) or a Home Overview number now opens its glass pop-up. In landscape it floats over the dimmed dashboard. In portrait it rises from the bottom as a sheet. It stays open when the tablet rotates, and the close button, Escape, tapping outside it or the Back button close it. The controls inside each pop-up come in the next updates.
