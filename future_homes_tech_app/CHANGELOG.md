@@ -2992,3 +2992,7 @@ Homeowner-approved Stable release bringing together Beta 0.6.7–0.6.32:
 ## 0.8.83 (Beta)
 
 - Fix: Beta 0.8.82 didn't start (the App stopped right after "Starting Future Homes Tech App interface..."). It starts again. The release checks now start the server the same way the add-on does, so this kind of startup failure is caught before a release.
+
+## 0.8.84 (Beta)
+
+- New: the first piece of the **tablet dashboard** for iPads, Android tablets and Shelly wall displays, at the App's `tablet` page. It has the approved Shelly XL look (midnight blueprint background, glass cards, electric-blue glow and the blue wave) and its layout: the sidebar, the room picker, the clock and outside temperature, and the seven dashboard cards in their approved order. It picks its layout from the screen's real size, not the device name: the full wall-display layout on large landscape screens, a tighter one on small landscape screens, and a scrolling layout with a menu drawer in portrait. Rotating or resizing keeps the page and the room. The cards show placeholders for now; later updates fill them in and add the dashboard to Home Assistant's sidebar.

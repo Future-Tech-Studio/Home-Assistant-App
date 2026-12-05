@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" data-layout="expanded">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#040a17">
+    <meta name="color-scheme" content="dark">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Future Homes Tech">
+    <link rel="icon" href="future-homes-tech-logo.png" type="image/png">
+    <link rel="apple-touch-icon" href="future-homes-tech-logo.png">
+    <link rel="stylesheet" href="tablet.css">
+    <title>Future Homes Tech Tablet</title>
+  </head>
+  <body>
+    <div class="fx-backdrop" aria-hidden="true"></div>
+    <div class="shell" id="shell">
+      <div class="brand" id="brand"></div>
+      <header class="topbar">
+        <button class="glass-btn menu-btn" id="menuButton" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"></button>
+        <div class="room-picker">
+          <button class="glass-btn room-btn" id="roomButton" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="ico" data-icon="sofa"></span>
+            <span class="room-name" id="roomName">Great Room</span>
+            <span class="ico chev" data-icon="chevronDown"></span>
+          </button>
+          <div class="dropdown glass" id="roomList" role="listbox" aria-label="Rooms" hidden></div>
+        </div>
+        <div class="status">
+          <div class="clock"><span class="time" id="clockTime">--:--</span><span class="date" id="clockDate"></span></div>
+          <span class="divider" aria-hidden="true"></span>
+          <div class="weather"><span class="ico sun" data-icon="sun"></span><span><span class="temp" id="outsideTemp">--°</span><span class="sub">Outside</span></span></div>
+          <span class="ico wifi" id="connection" data-icon="wifi" role="img" aria-label="Connected"></span>
+        </div>
+      </header>
+      <nav class="sidebar glass" id="sidebar" aria-label="Main">
+        <ul class="nav" id="nav"></ul>
+      </nav>
+      <div class="scrim" id="scrim" hidden></div>
+      <main class="main" id="main" tabindex="-1"></main>
+    </div>
+    <svg class="wave" id="wave" aria-hidden="true" viewBox="0 0 1600 140" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="waveFade" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#1e6dff" stop-opacity="0.25"/>
+          <stop offset="0.3" stop-color="#4aa8ff" stop-opacity="1"/>
+          <stop offset="0.55" stop-color="#cfeaff" stop-opacity="1"/>
+          <stop offset="0.8" stop-color="#4aa8ff" stop-opacity="1"/>
+          <stop offset="1" stop-color="#1e6dff" stop-opacity="0.3"/>
+        </linearGradient>
+        <linearGradient id="waveHaze" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#2f8bff" stop-opacity="0.5"/>
+          <stop offset="1" stop-color="#0a2a80" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="waveGlow" x="-5%" y="-200%" width="110%" height="500%">
+          <feGaussianBlur stdDeviation="5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <path d="M0 96 C 260 52, 520 118, 820 92 S 1300 40, 1600 70 L1600 140 L0 140 Z" fill="url(#waveHaze)"/>
+      <path d="M0 96 C 260 52, 520 118, 820 92 S 1300 40, 1600 70" fill="none" stroke="url(#waveFade)" stroke-width="4" filter="url(#waveGlow)"/>
+      <path d="M0 108 C 280 74, 560 128, 860 106 S 1320 62, 1600 88" fill="none" stroke="url(#waveFade)" stroke-width="1.4" opacity="0.75" filter="url(#waveGlow)"/>
+      <path d="M0 120 C 320 96, 600 134, 900 120 S 1340 92, 1600 110" fill="none" stroke="url(#waveFade)" stroke-width="0.9" opacity="0.5"/>
+    </svg>
+    <script type="module" src="tablet.js"></script>
+  </body>
+</html>

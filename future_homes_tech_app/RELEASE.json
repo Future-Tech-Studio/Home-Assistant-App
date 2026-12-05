@@ -1,8 +1,8 @@
 {
   "files": {
     "CHANGELOG.md": {
-      "sha256": "6ac8297a384983ec7d67568951d96f46db9a4bd5d463be60537e45dab4505d4b",
-      "size": 183371
+      "sha256": "6ce4527acb3155917873c18e917737df0e5b2649c49ec032252fb66b22ab71e0",
+      "size": 184165
     },
     "DOCS.md": {
       "sha256": "8db52ab266baeb4916a79992bcf423f2ecb13cdd3778336843765fbc7721a542",
@@ -17,7 +17,7 @@
       "size": 3328
     },
     "config.yaml": {
-      "sha256": "359e0e96e8f1a220985f078fc2368da70c4d29142f83bba177211a7e2834aebc",
+      "sha256": "fabea34857ea139ca61d82812da54a00555100a5ddeca9a2919936e7b4418266",
       "size": 1465
     },
     "configure.py": {
@@ -89,8 +89,8 @@
       "size": 7458
     },
     "server.py": {
-      "sha256": "14ff73037d5847627f28da90241c1a01be5c3d0048d02e626f7bf1390cb03821",
-      "size": 769106
+      "sha256": "334a10a4d4d7d65804061fde128e77dfd79712a15dd7e1845d407c9c1aafe115",
+      "size": 770399
     },
     "site_profile.json": {
       "sha256": "9799c0078471183f11450182ccf57f363d24ca489eb9788d2dec1719928fac37",
@@ -125,8 +125,24 @@
       "size": 23415
     },
     "web/index.html": {
-      "sha256": "628aaad4860f2139caf595250b3f3cd473cfe3451c6f9a54e9e5c32c8ffc8ba0",
+      "sha256": "1378267608a271d2f6632c0052bde3e88c252ea760c69968af4e5f71a30a03e2",
       "size": 683186
+    },
+    "web/tablet-blueprint.svg": {
+      "sha256": "18d8980b85a41061ba9cf850d2a1b80d19181e1b27dc81a6fa301649facb0b95",
+      "size": 2425
+    },
+    "web/tablet.css": {
+      "sha256": "270964c9ea5177ab67fecc3583140de505850be24ec8a7e77ff8139da4e4ab97",
+      "size": 20355
+    },
+    "web/tablet.html": {
+      "sha256": "5ce450a16701620071d9f799416c1582d04e12be7a1613ef2b204ae765787e7e",
+      "size": 4069
+    },
+    "web/tablet.js": {
+      "sha256": "c22f56754e65655f3a206bb57a82695419e28e32d4bc01367afac044447d04d9",
+      "size": 24194
     },
     "web/users-access.css": {
       "sha256": "70c124e12671cd694636ed099a8aac25fbe618fe8575e037840d62b9448c1153",
@@ -159,5 +175,5 @@
       "protect_verify_ssl"
     ]
   },
-  "version": "0.8.83"
+  "version": "0.8.84"
 }
