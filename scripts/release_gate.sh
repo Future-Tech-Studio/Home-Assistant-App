@@ -121,6 +121,7 @@ else
     "${NODE_BIN}" tests/tablet_shell_browser.cjs
     "${NODE_BIN}" tests/tablet_panel_browser.cjs
     "${NODE_BIN}" tests/tablet_fullscreen_browser.cjs
+    "${NODE_BIN}" tests/tablet_lights_browser.cjs
 fi
 
 echo "[6/6] Verifying release metadata and runtime assets"

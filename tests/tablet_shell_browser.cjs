@@ -145,7 +145,7 @@ const SIZES = [
     let box = await popupBox();
     assert.equal(box.open, true);
     assert.equal(box.id, 'control:lights');
-    assert.equal(box.title, 'Lights · Kitchen');
+    assert.match(box.title, /^Lights · Kitchen/);
     assert.ok(box.left > 0 && box.top > 0 && box.right < box.width && box.bottom < box.height, 'landscape pop-up floats inside the screen');
     if (shots) await page.screenshot({ path: `${shots}/tablet-1180x820-popup.png` });
     await page.setViewportSize({ width: 820, height: 1180 });
@@ -159,7 +159,7 @@ const SIZES = [
     assert.equal(box.open, false);
     assert.equal(await page.evaluate(() => document.activeElement.dataset.control), 'lights', 'focus returns to the tile');
     await page.click('[data-overview="lights"]');
-    assert.equal((await popupBox()).title, 'Lights On');
+    assert.match((await popupBox()).title, /^Lights/);
     await page.goBack();
     await page.waitForTimeout(150);
     assert.equal((await popupBox()).open, false, 'Back closes the pop-up');

@@ -26,6 +26,7 @@ const ICONS = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>',
   wifi: '<path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.8 12.4a9.2 9.2 0 0 1 12.4 0"/><path d="M9 15.7a4.6 4.6 0 0 1 6 0"/><circle cx="12" cy="19" r="1.1"/>',
   wifiOff: '<path d="M3 3l18 18"/><path d="M8.5 5.4A14 14 0 0 1 21.5 9M2.5 9a14 14 0 0 1 3-2.1"/><path d="M9 15.7a4.6 4.6 0 0 1 6 0"/><circle cx="12" cy="19" r="1.1"/>',
+  power: '<path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/>',
   menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   music: '<path d="M9 18V5.5l11-2.2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
@@ -345,10 +346,23 @@ async function loadRooms() {
 // ---------------------------------------------------------------------------
 // Header status: clock, outside temperature, connection.
 // ---------------------------------------------------------------------------
-async function api(path) {
-  const response = await fetch(path, { headers: { Accept: "application/json" }, cache: "no-store" });
-  if (!response.ok) throw new Error(`${response.status}`);
-  return response.json();
+async function api(path, { body, timeout = 15000 } = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  try {
+    const response = await fetch(path, {
+      method: body ? "POST" : "GET",
+      headers: { Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.ok === false) throw new Error(data.error || `${response.status}`);
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 function tickClock() {
   const now = new Date();
@@ -405,6 +419,14 @@ const OVERVIEW = [
   { id: "security", icon: "lock", label: () => "All Doors" },
 ];
 
+function overviewValue(id) {
+  if (id === "lights" && lights.loaded) return String(lightsOn().length);
+  return "—";
+}
+function updateOverview() {
+  for (const node of document.querySelectorAll("[data-stat]")) node.textContent = overviewValue(node.dataset.stat);
+}
+
 function dashboard() {
   const nowPlaying = `<div class="np-top">${sk("art")}<span class="np-lines">${sk("line w70")}${sk("line w45")}</span></div>
     ${sk("bar")}<div class="np-controls">${sk("dot")}${sk("dot")}${sk("dot big")}${sk("dot")}${sk("dot")}</div>${sk("pill")}`;
@@ -414,7 +436,7 @@ function dashboard() {
   const cameras = `<div class="cam-row">${sk("cam")}${sk("cam")}${sk("cam")}</div>
     <div class="cam-strip">${icon("chevronLeft", "strip-arrow")}${Array.from({ length: 5 }, () => sk("chip")).join("")}${icon("chevronRight", "strip-arrow")}</div>`;
   const controls = `<div class="rc-grid">${ROOM_CONTROLS.map((item) => `<button type="button" class="rc-tile rc-${item.id}" data-control="${item.id}" aria-label="${item.label} in ${escapeHtml(state.room)}">${icon(item.icon)}<span>${item.label}</span></button>`).join("")}</div>`;
-  const overview = `<div class="ov-grid">${OVERVIEW.map((item) => `<button type="button" class="ov-stat ov-${item.id}" data-overview="${item.id}">${icon(item.icon)}<strong>—</strong><span>${escapeHtml(item.label())}</span></button>`).join("")}</div>`;
+  const overview = `<div class="ov-grid">${OVERVIEW.map((item) => `<button type="button" class="ov-stat ov-${item.id}" data-overview="${item.id}">${icon(item.icon)}<strong data-stat="${item.id}">${overviewValue(item.id)}</strong><span>${escapeHtml(item.label())}</span></button>`).join("")}</div>`;
   const schedule = `<div class="sched-item">${sk("dot")}<span class="np-lines">${sk("line w55")}${sk("line w75")}</span>${sk("tag")}</div>`;
   return `<div class="dash" data-room="${escapeHtml(state.room)}">
     ${card("now-playing", "Now Playing", "music", nowPlaying)}
@@ -451,7 +473,7 @@ function renderPage() {
 const popups = new Map();
 export function registerPopup(id, definition) { popups.set(id, definition); }
 
-const popup = { dialog: null, returnFocus: null, historyEntry: false, onClose: null };
+const popup = { dialog: null, returnFocus: null, historyEntry: false, onClose: null, context: {}, busyUntil: 0 };
 
 function popupDialog() {
   if (popup.dialog) return popup.dialog;
@@ -465,6 +487,20 @@ function popupDialog() {
   dialog.addEventListener("cancel", (event) => { event.preventDefault(); closePopup(); });
   // Tapping the dimmed area outside the glass closes it.
   dialog.addEventListener("click", (event) => { if (event.target === dialog) closePopup(); });
+  for (const type of ["pointerdown", "input", "keydown"]) dialog.addEventListener(type, markPopupBusy, { passive: true });
+  // One delegated handler: pop-ups mark actions with data-action.
+  dialog.addEventListener("click", (event) => {
+    const target = event.target.closest("[data-action]");
+    if (target) popups.get(dialog.dataset.popup)?.onAction?.(target, event, popup.context);
+  });
+  dialog.addEventListener("change", (event) => {
+    const target = event.target.closest("[data-action]");
+    if (target) popups.get(dialog.dataset.popup)?.onAction?.(target, event, popup.context);
+  });
+  dialog.addEventListener("input", (event) => {
+    const target = event.target.closest("[data-action]");
+    if (target) popups.get(dialog.dataset.popup)?.onInput?.(target, event, popup.context);
+  });
   document.body.append(dialog);
   popup.dialog = dialog;
   return dialog;
@@ -475,6 +511,8 @@ export function openPopup(id, context = {}) {
   const dialog = popupDialog();
   if (dialog.open) closePopup({ fromHistory: false, keepHistory: true });
   popup.returnFocus = document.activeElement;
+  popup.context = context;
+  popup.busyUntil = 0;
   dialog.dataset.popup = id;
   dialog.querySelector(".popup-icon").innerHTML = icon(definition.icon);
   dialog.querySelector("#popupTitle").textContent = typeof definition.title === "function" ? definition.title(context) : definition.title;
@@ -492,6 +530,24 @@ export function openPopup(id, context = {}) {
   }
   return dialog;
 }
+
+// Live data changed: redraw an open pop-up, but never under a moving finger.
+export function refreshPopup(match, { force = false } = {}) {
+  const dialog = popup.dialog;
+  if (!dialog?.open || !match(dialog.dataset.popup) || (!force && Date.now() < popup.busyUntil)) return;
+  const definition = popups.get(dialog.dataset.popup);
+  if (!definition?.render) return;
+  const body = dialog.querySelector(".popup-body");
+  const focusKey = document.activeElement?.closest?.("[data-key]")?.dataset.key;
+  const scroll = body.scrollTop;
+  dialog.querySelector("#popupTitle").textContent = typeof definition.title === "function" ? definition.title(popup.context) : definition.title;
+  dialog.querySelector(".popup-actions").innerHTML = definition.actions ? definition.actions(popup.context) : "";
+  body.innerHTML = definition.render(popup.context);
+  definition.mount?.(dialog, popup.context);
+  body.scrollTop = scroll;
+  if (focusKey) dialog.querySelector(`[data-key="${CSS.escape(focusKey)}"]`)?.focus({ preventScroll: true });
+}
+function markPopupBusy() { popup.busyUntil = Date.now() + 1500; }
 
 export function closePopup({ fromHistory = false, keepHistory = false } = {}) {
   const dialog = popup.dialog;
@@ -567,6 +623,214 @@ function bindHost() {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Lights. The same App light groups and actions as the main App's Lighting
+// page (api/lighting/status, api/lighting/action), kept current by the App's
+// live revision feed rather than by polling Home Assistant.
+// ---------------------------------------------------------------------------
+const lights = { loaded: false, groups: [], revision: 0, pending: new Map() };
+const OFFLINE = new Set(["unavailable", "unknown"]);
+const lightState = (group) => {
+  const value = String(group.state || "unknown").toLowerCase();
+  return value === "on" ? "on" : OFFLINE.has(value) ? "offline" : "off";
+};
+const dimmable = (group) => {
+  const modes = Array.isArray(group.supported_color_modes) ? group.supported_color_modes : [];
+  return !modes.length || modes.some((mode) => String(mode).toLowerCase() !== "onoff");
+};
+const brightnessPct = (group) => {
+  if (lightState(group) !== "on") return 0;
+  const raw = Number(group.brightness);
+  return Number.isFinite(raw) && raw > 0 ? Math.max(1, Math.round((raw / 255) * 100)) : 100;
+};
+const lightLabel = (group, room) => {
+  const name = String(group.friendly_name || group.entity_id);
+  return name.toLowerCase().startsWith(`${room.toLowerCase()} `) ? name.slice(room.length + 1) : name;
+};
+const lightsOn = () => lights.groups.filter((group) => lightState(group) === "on");
+const roomLights = (room) => lights.groups
+  .filter((group) => (group.area || "Other") === room)
+  .sort((a, b) => String(a.friendly_name || a.entity_id).localeCompare(String(b.friendly_name || b.entity_id)));
+
+async function loadLights() {
+  try {
+    const data = await api("api/lighting/status");
+    const groups = (data.entities || []).filter((entity) => String(entity.entity_id || "").startsWith("light."));
+    // Keep a just-sent change on screen until Home Assistant reports it.
+    const now = Date.now();
+    for (const [id, expected] of lights.pending) {
+      const group = groups.find((item) => item.entity_id === id);
+      if (!group || now > expected.until || lightState(group) === expected.state) lights.pending.delete(id);
+      else Object.assign(group, expected.patch);
+    }
+    lights.groups = groups;
+    lights.loaded = true;
+    lightsChanged();
+    setConnection(true);
+  } catch (_error) {
+    setConnection(false);
+  }
+}
+function lightsChanged({ force = false } = {}) {
+  updateOverview();
+  refreshPopup((id) => id === "control:lights" || id === "overview:lights", { force });
+}
+let liveRunning = false;
+async function followLive() {
+  if (liveRunning) return;
+  liveRunning = true;
+  while (document.visibilityState === "visible") {
+    try {
+      const update = await api(`api/live/revision?after=${lights.revision}&timeout=25`, { timeout: 35000 });
+      const first = lights.revision === 0;
+      lights.revision = Number(update.revision) || 0;
+      if (!first && (update.resync || (update.entity_ids || []).some((id) => id.startsWith("light.")))) await loadLights();
+    } catch (_error) {
+      setConnection(false);
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+      await loadLights();
+    }
+  }
+  liveRunning = false;
+}
+
+function optimistic(ids, state, brightness) {
+  for (const id of ids) {
+    const group = lights.groups.find((item) => item.entity_id === id);
+    if (!group) continue;
+    const patch = { state, ...(brightness != null ? { brightness: Math.round((brightness / 100) * 255) } : {}) };
+    Object.assign(group, patch);
+    lights.pending.set(id, { state, patch, until: Date.now() + 8000 });
+  }
+  lightsChanged({ force: true });
+}
+async function lightAction(action, ids, brightness = null, extra = {}) {
+  if (!ids.length) return;
+  const before = ids.map((id) => ({ ...lights.groups.find((item) => item.entity_id === id) }));
+  if (action === "turn_off") optimistic(ids, "off");
+  else if (action === "turn_on") optimistic(ids, "on");
+  else if (action === "set_brightness") optimistic(ids, brightness > 0 ? "on" : "off", brightness || null);
+  else if (action === "toggle") optimistic(ids, lightState(before[0]) === "on" ? "off" : "on");
+  try {
+    await api("api/lighting/action", { body: { action, entity_ids: ids, brightness_pct: brightness, ...extra } });
+  } catch (_error) {
+    for (const old of before) {
+      lights.pending.delete(old.entity_id);
+      Object.assign(lights.groups.find((item) => item.entity_id === old.entity_id) || {}, old);
+    }
+    lightsChanged({ force: true });
+    showToast("That light didn't respond. Try again.");
+  }
+}
+
+function lightRow(group, room) {
+  const status = lightState(group);
+  const pct = brightnessPct(group);
+  const label = escapeHtml(lightLabel(group, room));
+  const id = escapeHtml(group.entity_id);
+  const value = status === "offline" ? "Offline" : status === "on" ? (dimmable(group) ? `${pct}%` : "On") : "Off";
+  return `<div class="light-row is-${status}">
+    <button type="button" class="switch" role="switch" aria-checked="${status === "on"}" aria-label="${label}" data-action="toggle" data-id="${id}" data-key="t:${id}"${status === "offline" ? " disabled" : ""}><span></span></button>
+    ${icon("bulb", "light-ico")}
+    <span class="light-name">${label}</span>
+    ${dimmable(group) ? `<input type="range" class="glass-range" min="1" max="100" step="1" value="${pct || 1}" aria-label="${label} brightness" data-action="brightness" data-id="${id}" data-key="b:${id}"${status === "offline" ? " disabled" : ""}>` : `<span class="light-fill-gap"></span>`}
+    <span class="light-value">${value}</span>
+  </div>`;
+}
+
+registerPopup("control:lights", {
+  icon: "bulb",
+  title: (context) => `Lights · ${context.room}${lights.loaded ? ` (${roomLights(context.room).length})` : ""}`,
+  actions: (context) => {
+    const groups = roomLights(context.room).filter((group) => lightState(group) !== "offline");
+    if (!groups.length) return "";
+    const anyOn = groups.some((group) => lightState(group) === "on");
+    return `<button type="button" class="pill-btn" data-action="room-all" data-state="${anyOn ? "off" : "on"}">${icon(anyOn ? "power" : "bulb")}All ${anyOn ? "Off" : "On"}</button>`;
+  },
+  render: (context) => {
+    if (!lights.loaded) return `<p class="muted popup-note">Loading lights…</p>`;
+    const groups = roomLights(context.room);
+    if (!groups.length) return `<p class="muted popup-note">No lights are set up in ${escapeHtml(context.room)}.</p>`;
+    return `<div class="light-list">${groups.map((group) => lightRow(group, context.room)).join("")}</div>`;
+  },
+  onAction: (target, event, context) => lightsPopupAction(target, event, context.room),
+  onInput: (target) => {
+    if (target.dataset.action !== "brightness") return;
+    const row = target.closest(".light-row");
+    row.querySelector(".light-value").textContent = `${target.value}%`;
+    target.style.setProperty("--fill", `${target.value}%`);
+  },
+  mount: paintRanges,
+});
+function lightsPopupAction(target, event, room) {
+  const action = target.dataset.action;
+  if (action === "toggle" && event.type === "click") lightAction("toggle", [target.dataset.id]);
+  else if (action === "brightness" && event.type === "change") lightAction("set_brightness", [target.dataset.id], Number(target.value));
+  else if (action === "room-all" && event.type === "click") {
+    const wantOn = target.dataset.state === "on";
+    const groups = roomLights(room).filter((group) => lightState(group) !== "offline" && (lightState(group) === "on") !== wantOn);
+    lightAction(wantOn ? "turn_on" : "turn_off", groups.map((group) => group.entity_id));
+  } else if (action === "house-off" && event.type === "click") {
+    lightAction("turn_off", lightsOn().map((group) => group.entity_id));
+  } else if (action === "room-off" && event.type === "click") {
+    lightAction("turn_off", lightsOn().filter((group) => (group.area || "Other") === target.dataset.room).map((group) => group.entity_id));
+  } else if (action === "open-room" && event.type === "click") {
+    openPopup("control:lights", { room: target.dataset.room });
+  }
+  paintRanges(popup.dialog);
+}
+// The page's CSP blocks style attributes, so range fills are set here.
+function paintRanges(root) {
+  for (const range of root?.querySelectorAll?.(".glass-range") || []) range.style.setProperty("--fill", `${range.value}%`);
+}
+
+registerPopup("overview:lights", {
+  icon: "bulb",
+  title: () => `Lights (${lightsOn().length} On)`,
+  actions: () => lightsOn().length ? `<button type="button" class="pill-btn" data-action="house-off">${icon("power")}All Off</button>` : "",
+  render: () => {
+    if (!lights.loaded) return `<p class="muted popup-note">Loading lights…</p>`;
+    const rooms = new Map();
+    for (const group of lightsOn()) {
+      const room = group.area || "Other";
+      if (!rooms.has(room)) rooms.set(room, []);
+      rooms.get(room).push(group);
+    }
+    if (!rooms.size) return `<p class="muted popup-note">All lights are off.</p>`;
+    return `<div class="room-lights">${[...rooms.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([room, groups]) => {
+      const average = Math.round(groups.reduce((sum, group) => sum + brightnessPct(group), 0) / groups.length);
+      return `<div class="room-light-row">
+        <button type="button" class="room-light-open" data-action="open-room" data-room="${escapeHtml(room)}" data-key="r:${escapeHtml(room)}">${icon("sofa")}<span class="light-name">${escapeHtml(room)}</span><span class="light-count">${groups.length} On</span></button>
+        <span class="meter" role="img" aria-label="Average brightness ${average}%"><span data-meter="${average}"></span></span>
+        <button type="button" class="pill-btn small" data-action="room-off" data-room="${escapeHtml(room)}" aria-label="Turn off ${escapeHtml(room)}">${icon("power")}Off</button>
+      </div>`;
+    }).join("")}</div>`;
+  },
+  onAction: (target, event) => lightsPopupAction(target, event, ""),
+  mount: paintMeters,
+});
+function paintMeters(root) {
+  for (const meter of root?.querySelectorAll?.("[data-meter]") || []) meter.style.width = `${meter.dataset.meter}%`;
+}
+
+let toastTimer = 0;
+function showToast(message) {
+  let toast = $("toast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "toast";
+    toast.className = "toast glass";
+    toast.setAttribute("role", "status");
+    document.body.append(toast);
+  }
+  toast.textContent = message;
+  // A popover sits in the top layer, above an open pop-up.
+  toast.setAttribute("popover", "manual");
+  try { if (toast.matches(":popover-open")) toast.hidePopover(); toast.showPopover(); } catch (_error) { toast.hidden = false; }
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { try { toast.hidePopover(); } catch (_error) { toast.hidden = true; } }, 4000);
+}
+
 function bindMain() {
   $("main").addEventListener("click", (event) => {
     const goto = event.target.closest("[data-goto]");
@@ -607,10 +871,11 @@ function start() {
   loadRooms();
   loadWeather();
   setInterval(loadWeather, 10 * 60 * 1000);
+  loadLights().then(followLive);
   window.addEventListener("online", loadWeather);
   window.addEventListener("offline", () => setConnection(false));
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") { tickClock(); loadWeather(); }
+    if (document.visibilityState === "visible") { tickClock(); loadWeather(); loadLights().then(followLive); }
   });
 }
 

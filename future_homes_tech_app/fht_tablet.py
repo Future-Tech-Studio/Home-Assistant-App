@@ -62,13 +62,13 @@ PANEL_SCRIPT = r"""// Future Homes Tech tablet dashboard panel. Written by the F
       root.innerHTML = `<style>
         :host { display: block; position: relative; height: calc(100vh - var(--header-height, 56px)); height: calc(100dvh - var(--header-height, 56px)); background: #01040b; overflow: hidden; }
         iframe { display: block; width: 100%; height: 100%; border: 0; background: #01040b; }
-        .note { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; color: #dce8ff; font: 16px/1.4 system-ui, sans-serif; text-align: center; }
+        .note { position: absolute; inset: 0; pointer-events: none; display: grid; place-items: center; padding: 24px; color: #dce8ff; font: 16px/1.4 system-ui, sans-serif; text-align: center; }
       </style><div class="note">Opening Future Homes Tech…</div>`;
       this._note = root.querySelector(".note");
     }
     _show(message) {
+      if (!this._note.isConnected) this.shadowRoot.append(this._note);
       this._note.textContent = message;
-      this._note.hidden = false;
     }
     async _createSession() {
       const result = await this._hass.callWS({ type: "supervisor/api", endpoint: "/ingress/session", method: "post" });
@@ -97,7 +97,7 @@ PANEL_SCRIPT = r"""// Future Homes Tech tablet dashboard panel. Written by the F
         frame.allow = "fullscreen; autoplay";
         const search = new URLSearchParams(location.search).has("display") ? "?display=1" : "";
         frame.src = `${info.ingress_url.replace(/\/?$/, "/")}tablet${search}`;
-        frame.addEventListener("load", () => { this._note.hidden = true; }, { once: true });
+        frame.addEventListener("load", () => this._note.remove(), { once: true });
         this.shadowRoot.append(frame);
       } catch (error) {
         this._show(info_unavailable(error));
