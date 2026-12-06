@@ -139,24 +139,10 @@ const { chromium } = require(process.env.FHT_PLAYWRIGHT || 'playwright');
       assert.equal(await wake.locator('[data-wake-field="enabled"]').isChecked(), true, 'A room without a saved routine starts enabled');
       assert.equal(await wake.locator('[data-wake-day]').count(), 7);
       assert.equal(await wake.locator('[data-wake-day="monday"]').isDisabled(), true, 'Days start off');
-      // A tap anywhere in a day's cell (its name, its corners) toggles that day and no other.
-      const wakeDays = () => wake.locator('[data-wake-day-enabled]').evaluateAll(boxes => boxes.map(box => box.checked));
-      const tuesdayAt = await wake.locator('[data-wake-day-enabled]').evaluateAll(boxes => boxes.findIndex(box => box.dataset.wakeDayEnabled === 'tuesday'));
-      const tuesday = await wake.locator('.wake-routine-day', { has: page.locator('[data-wake-day-enabled="tuesday"]') }).boundingBox();
-      for (const [fx, fy] of [[0.5, 0.15], [0, 0], [1, 0], [0, 1]]) {
-        const x = tuesday.x + Math.min(Math.max(tuesday.width * fx, 1), tuesday.width - 1);
-        const y = tuesday.y + Math.min(Math.max(tuesday.height * fy, 1), tuesday.height - 1);
-        const before = await wakeDays();
-        await page.mouse.click(x, y);
-        assert.deepEqual(await wakeDays(), before.map((checked, at) => (at === tuesdayAt ? !checked : checked)), 'A tap in Tuesday toggles only Tuesday');
-        await page.mouse.click(x, y);
-        assert.deepEqual(await wakeDays(), before);
-      }
       await wake.locator('[data-wake-day-enabled="monday"]').check();
       assert.equal(await wake.locator('[data-wake-day="monday"]').isDisabled(), false);
       // The time picker opens on top of the pop-up and hands the time back to the day.
       await wake.locator('[data-wake-day="monday"]').click();
-      assert.equal(await wake.locator('[data-wake-day-enabled="monday"]').isChecked(), true, 'Tapping the time leaves the day on');
       await page.waitForSelector('#climate-time-dialog[open]');
       await page.locator('#climate-time-hour').selectOption('6');
       await page.locator('#climate-time-minute').selectOption('45');

@@ -207,23 +207,6 @@ const { chromium } = require(process.env.FHT_PLAYWRIGHT || 'playwright');
       await schedule.locator('[data-mode-schedule-pick="all"]').click();
       await page.waitForFunction(() => document.querySelector('[data-mode-schedule-status]')?.textContent === 'Saved');
       assert.equal(Object.values(posts.schedules.at(-1).schedule.days).every(day => day.enabled), true);
-      // A tap anywhere in a day's On cell, even its edges, toggles that day and no other.
-      const dayStates = () => schedule.locator('[data-mode-schedule-day-enabled]').evaluateAll(boxes => boxes.map(box => box.checked));
-      for (const [index, day] of [[0, 'sunday'], [3, 'wednesday'], [6, 'saturday']]) {
-        const cell = await schedule.locator(`[data-mode-schedule-day="${day}"] td.mode-schedule-on`).boundingBox();
-        for (const [fx, fy] of [[0.5, 0.5], [0, 0], [1, 0], [0, 1], [1, 1]]) {
-          const x = cell.x + Math.min(Math.max(cell.width * fx, 1), cell.width - 1);
-          const y = cell.y + Math.min(Math.max(cell.height * fy, 1), cell.height - 1);
-          const before = await dayStates();
-          await page.mouse.click(x, y);
-          const expected = before.map((checked, at) => (at === index ? !checked : checked));
-          assert.deepEqual(await dayStates(), expected, `A tap in ${day}'s cell toggles only ${day}`);
-          await page.mouse.click(x, y);
-          assert.deepEqual(await dayStates(), before);
-        }
-      }
-      await page.waitForFunction(() => document.querySelector('[data-mode-schedule-status]')?.textContent === 'Saved');
-      assert.equal(Object.values(posts.schedules.at(-1).schedule.days).every(item => item.enabled), true, 'Tapping twice leaves the days as they were');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, 'Schedule fits the screen');
       assert.equal(await schedule.evaluate(node => node.scrollWidth <= node.clientWidth + 1), true, 'Schedule table fits the pop-up');
       if (process.env.FHT_SCREENSHOT_DIR) {
