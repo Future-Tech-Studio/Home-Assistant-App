@@ -2874,7 +2874,7 @@
       .wake-routine-header h3 { margin: 0; color: #fff; font-size: 14px; }
       .wake-routine-body { display: grid; gap: 10px; }
       .wake-routine-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-      .wake-routine-day { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 5px; min-width: 0; color: var(--muted); font-size: .67rem; font-weight: 800; }
+      .wake-routine-day { cursor: pointer; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 5px; min-width: 0; color: var(--muted); font-size: .67rem; font-weight: 800; }
       .wake-routine-day > span { grid-column: 1 / -1; text-align: center; }
       .wake-routine-day input[type="checkbox"] { margin: 0; width: auto; padding: 0; }
       .wake-routine-day input, .wake-time-button, .wake-override-time {
@@ -3409,6 +3409,9 @@
       .mode-schedule-table thead th { color: var(--muted); font-size: .66rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
       .mode-schedule-table tbody th { color: #fff; font-weight: 750; }
       .mode-schedule-table td:nth-child(2) { width: 34px; text-align: center; }
+      /* A tap anywhere in the On cell toggles that row's day, and only that row's. */
+      .mode-schedule-table td.mode-schedule-on { position: relative; padding: 0; }
+      .mode-schedule-on > label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
       .mode-schedule-table td:nth-child(3) { width: 110px; }
       .mode-schedule-table td:nth-child(4) { width: 1%; white-space: nowrap; text-align: right; }
       .mode-schedule-table tr:not(:has([data-mode-schedule-day-enabled]:checked)) .wake-time-button { opacity: .45; }
@@ -4080,7 +4083,7 @@
           <img src="future-homes-tech-logo.png" alt="Voice command" role="button" tabindex="0" id="voice-command-shield">
           <div class="brand-text">
             <div class="brand-name">Future Homes <span class="brand-accent">Tech</span></div>
-        <div class="brand-version">V 0.8.89</div>
+        <div class="brand-version">V 0.8.90</div>
         <div class="brand-beta" id="brand-beta" hidden>BETA</div>
             <div class="brand-weather" id="brand-weather">
               <div class="brand-weather-now">
@@ -4612,7 +4615,7 @@
       const SECURITY_LIVE_REFRESH_INTERVAL_MS = LIVE_STATE_FALLBACK_INTERVAL_MS;
       const TEMPERATURE_REFRESH_INTERVAL_MS = 15 * 60 * 1000;
       const OFFLINE_COUNT_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
-      const CLIENT_VERSION = "0.8.89";
+      const CLIENT_VERSION = "0.8.90";
       let appColor = "blue";
       function applyAppColor(value) {
         appColor = ["blue", "red", "green"].includes(value) ? value : "blue";
@@ -8910,7 +8913,7 @@
               ${days.map((day) => {
                 const time = times[day] || "07:00";
                 const label = `${day.charAt(0).toUpperCase()}${day.slice(1)} wake time`;
-                return `<div class="wake-routine-day"><span>${day.slice(0, 3).toUpperCase()}</span><input type="checkbox" data-wake-day-enabled="${day}" aria-label="Enable ${escapeHtml(day)} wake time"${times[day] ? " checked" : ""}><button class="wake-time-button" type="button" data-wake-day="${day}" data-time-value="${escapeHtml(time)}" data-time-label="${escapeHtml(label)}"${times[day] ? "" : " disabled"}>${escapeHtml(formatClimateTime(time))}</button></div>`;
+                return `<label class="wake-routine-day"><span>${day.slice(0, 3).toUpperCase()}</span><input type="checkbox" data-wake-day-enabled="${day}" aria-label="Enable ${escapeHtml(day)} wake time"${times[day] ? " checked" : ""}><button class="wake-time-button" type="button" data-wake-day="${day}" data-time-value="${escapeHtml(time)}" data-time-label="${escapeHtml(label)}"${times[day] ? "" : " disabled"}>${escapeHtml(formatClimateTime(time))}</button></label>`;
               }).join("")}
             </div>
             <div class="wake-action-list" data-wake-actions>
@@ -12274,7 +12277,7 @@
           const name = `${day.charAt(0).toUpperCase()}${day.slice(1)}`;
           return `<tr data-mode-schedule-day="${day}">
               <th scope="row">${name}</th>
-              <td><input type="checkbox" data-mode-schedule-day-enabled aria-label="Start ${escapeHtml(mode.label)} on ${name}"${entry.enabled ? " checked" : ""}></td>
+              <td class="mode-schedule-on"><label><input type="checkbox" data-mode-schedule-day-enabled aria-label="Start ${escapeHtml(mode.label)} on ${name}"${entry.enabled ? " checked" : ""}></label></td>
               <td><button class="wake-time-button" type="button" data-mode-schedule-time data-time-value="${escapeHtml(time)}" data-time-label="${escapeHtml(`${name} ${mode.label} start`)}">${escapeHtml(formatClimateTime(time))}</button></td>
               <td><button class="mode-schedule-copy" type="button" data-mode-schedule-copy title="Use ${name}'s time on every day" aria-label="Use ${name}'s time on every day">Apply to all</button></td>
             </tr>`;
