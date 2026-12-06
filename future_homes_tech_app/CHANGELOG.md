@@ -3021,3 +3021,7 @@ Homeowner-approved Stable release bringing together Beta 0.6.7–0.6.32:
 ## 0.8.90 (Beta)
 
 - Fix: a tap anywhere in a checkbox's cell now turns that row on or off, and only that row. In a mode's **Schedule**, the whole **On** cell for a day is tappable, not just the small box, so a tap near the box can no longer miss or land on the day above or below. In the **Wake Up** routine, tapping anywhere in a day's tile (its name or its edges) turns that day on or off; tapping its time still opens the time picker.
+
+## 0.8.91 (Beta)
+
+- Rolled back 0.8.90's checkbox cell change. The mode **Schedule** On column and the **Wake Up** day tiles work as they did in 0.8.89.
